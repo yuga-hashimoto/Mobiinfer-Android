@@ -906,6 +906,11 @@ class MainActivity : AppCompatActivity() {
             engine.setEnableThinking(next)
             refreshThinkButton()
         }
+        findViewById<TextView>(R.id.btn_language).text = when (LocaleManager.currentLanguage(this)) {
+            LocaleManager.AppLanguage.JA -> "日本語"
+            LocaleManager.AppLanguage.ZH -> "中文"
+            LocaleManager.AppLanguage.EN -> "EN"
+        }
         findViewById<View>(R.id.btn_language).setOnClickListener {
             val languages = LocaleManager.AppLanguage.entries
             AlertDialog.Builder(this)
