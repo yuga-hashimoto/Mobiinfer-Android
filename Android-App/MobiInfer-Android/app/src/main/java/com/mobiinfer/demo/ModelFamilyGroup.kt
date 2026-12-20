@@ -75,6 +75,19 @@ data class ModelFamilyGroup(
                 tierLabelResName = "model_tier_q4km_high",
                 fallbackTierLabel = "Q4_K_M High",
             ),
+            // Muse Glimmer 1.5 30B (2 tiers)
+            "muse-glimmer-1.5-30b-iq2xxs" to FamilyMeta(
+                familyId = "muse-glimmer-1.5-30b",
+                familyTitle = "Muse Glimmer 1.5 30B",
+                tierLabelResName = "model_tier_iq2xxs_compact",
+                fallbackTierLabel = "IQ2_XXS Compact",
+            ),
+            "muse-glimmer-1.5-30b-int4" to FamilyMeta(
+                familyId = "muse-glimmer-1.5-30b",
+                familyTitle = "Muse Glimmer 1.5 30B",
+                tierLabelResName = "model_tier_int4_official",
+                fallbackTierLabel = "INT4 Official",
+            ),
             // MiniCPM5-15B-A2.5B (2 tiers)
             "minicpm5-15b-a2.5b-q3k-compact" to FamilyMeta(
                 familyId = "minicpm5-15b-a2.5b",

@@ -651,4 +651,8 @@
     <string name="orphaned_models_confirm_message">将永久删除以下 %1$d 个旧版/未收录目录（共约 %2$s）：\n%3$s\n\n当前目录中已安装的模型不受影响，确认清理吗？</string>
     <string name="orphaned_models_clean_done">已清理 %1$d 个残留目录，释放 %2$s</string>
     <string name="orphaned_models_clean_empty">未发现旧版残留模型目录</string>
+    <string name="model_desc_muse_glimmer_15_iq2xxs">Meta Muse Glimmer 1.5 30B（Unsloth UD-IQ2_XXS，约 10.7 GB）— 支持 1M 上下文的编程与智能体稠密模型（适合 12–16 GB 内存设备）</string>
+    <string name="model_desc_muse_glimmer_15_int4">Meta Muse Glimmer 1.5 30B 官方 QAD 量化（INT4-Q4_K，约 15.7 GB）— 高精度 1M 上下文稠密模型（推荐 24 GB+ 内存设备）</string>
+    <string name="model_tier_iq2xxs_compact">IQ2_XXS 轻量</string>
+    <string name="model_tier_int4_official">INT4 官方</string>
 </resources>

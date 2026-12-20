@@ -780,6 +780,29 @@ data class ModelInfo(
             // mirror is registered, so the downloader falls back to a single
             // non-raced source. No MD5 on purpose: ModelScope serves via
             // git-LFS which already provides hash-based integrity checks.
+            // Muse Glimmer 1.5 30B (Meta Superintelligence Labs, Apache-2.0):
+            // 30B dense model with 1M context window & Muse Spark Open chat format.
+            // Runs as standard single-file GGUF on Vulkan GPU / ARM CPU (and Hexagon NPU).
+            ModelInfo(
+                id = "muse-glimmer-1.5-30b-iq2xxs",
+                displayName = "Muse Glimmer 1.5 30B (IQ2_XXS)",
+                descriptionResName = "model_desc_muse_glimmer_15_iq2xxs",
+                ggufFileName = "Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf",
+                hfRepo = "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+                quant = "IQ2_XXS",
+                ggufBytes = 10_740_580_128L,
+                totalBytes = 10_740_580_128L
+            ),
+            ModelInfo(
+                id = "muse-glimmer-1.5-30b-int4",
+                displayName = "Muse Glimmer 1.5 30B (INT4-Q4_K)",
+                descriptionResName = "model_desc_muse_glimmer_15_int4",
+                ggufFileName = "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                hfRepo = "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                quant = "INT4_Q4_K",
+                ggufBytes = 15_686_273_440L,
+                totalBytes = 15_686_273_440L
+            ),
             ModelInfo(
                 id = "qwen3-vl-4b-instruct",
                 displayName = "Qwen3-VL-4B (Q4_K_M)",

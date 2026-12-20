@@ -109,7 +109,6 @@ class LocaleManagerTest {
             Locale.US,
             Locale.UK,
             Locale.GERMANY,
-            Locale.JAPAN,
             Locale.FRANCE,
             Locale.KOREA,
             Locale.forLanguageTag("es-ES"),
@@ -147,7 +146,11 @@ class LocaleManagerTest {
             LocaleManager.resolveLanguage(null, Locale.TAIWAN),
         )
         assertEquals(
-            LocaleManager.AppLanguage.EN,
+            LocaleManager.AppLanguage.JA,
+            LocaleManager.resolveLanguage("ja", Locale.US),
+        )
+        assertEquals(
+            LocaleManager.AppLanguage.JA,
             LocaleManager.resolveLanguage("fr", Locale.JAPAN),
         )
         assertEquals(

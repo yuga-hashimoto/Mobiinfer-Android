@@ -66,7 +66,17 @@ android {
             minorApiLevel = 1
         }
     }
-    ndkVersion = "27.0.12077973"
+    val resolvedNdkVersion: String = run {
+        val sdk = System.getenv("ANDROID_HOME")
+            ?: file("../local.properties").takeIf { it.exists() }?.readLines()
+                ?.firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter("=")
+            ?: "${System.getProperty("user.home")}/Library/Android/sdk"
+        val preferred = "27.0.12077973"
+        if (File("$sdk/ndk/$preferred").isDirectory) preferred
+        else File("$sdk/ndk").listFiles { f -> f.isDirectory && f.name.startsWith("27.") }
+            ?.sortedByDescending { it.name }?.firstOrNull()?.name ?: preferred
+    }
+    ndkVersion = resolvedNdkVersion
 
     defaultConfig {
         // `namespace` stays as the Kotlin package (it only names the generated R
@@ -80,8 +90,8 @@ android {
         // to the WebP icons in mipmap-{m,h,xh,xxh,xxxh}dpi/.
         minSdk = 24
         targetSdk = 36
-        versionCode = 27
-        versionName = "0.5.9"
+        versionCode = 28
+        versionName = "0.5.9-ja"
 
         // Where UpdateChecker looks for the update manifest. Kept out of the
         // Kotlin source so the endpoint can move without editing code:
@@ -133,14 +143,18 @@ android {
                 // a prebuilt libggml-hexagon.so alone is never picked up.
                 // PREBUILT_LIB_DIR must be non-empty or the SDK's
                 // hexagon_fun.cmake string(FIND) aborts.
-                val hexagonSdk = System.getenv("HEXAGON_SDK_ROOT")
-                    ?: error("Set HEXAGON_SDK_ROOT to the Hexagon SDK installation directory")
-                val hexagonTools = System.getenv("HEXAGON_TOOLS_ROOT")
-                    ?: "$hexagonSdk/tools/HEXAGON_Tools/19.0.07"
-                arguments += "-DGGML_HEXAGON=ON"
-                arguments += "-DPREBUILT_LIB_DIR=toolv19_v79"
-                arguments += "-DHEXAGON_SDK_ROOT=$hexagonSdk"
-                arguments += "-DHEXAGON_TOOLS_ROOT=$hexagonTools"
+                val hexagonSdk = System.getenv("HEXAGON_SDK_ROOT")?.takeIf { it.isNotBlank() }
+                if (hexagonSdk != null) {
+                    val hexagonTools = System.getenv("HEXAGON_TOOLS_ROOT")
+                        ?: "$hexagonSdk/tools/HEXAGON_Tools/19.0.07"
+                    arguments += "-DGGML_HEXAGON=ON"
+                    arguments += "-DPREBUILT_LIB_DIR=toolv19_v79"
+                    arguments += "-DHEXAGON_SDK_ROOT=$hexagonSdk"
+                    arguments += "-DHEXAGON_TOOLS_ROOT=$hexagonTools"
+                } else {
+                    arguments += "-DGGML_HEXAGON=OFF"
+                    logger.lifecycle("HEXAGON_SDK_ROOT not set; building without Qualcomm Hexagon NPU backend (CPU/Vulkan mode)")
+                }
 
                 // Offline/CI escape hatch: reuse a pre-populated KleidiAI checkout
                 // instead of letting FetchContent hit the network.
@@ -186,7 +200,7 @@ android {
                         ?: file("../local.properties").takeIf { it.exists() }?.readLines()
                             ?.firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter("=")
                     val vkLib = androidSdkRoot?.let { root ->
-                        File("$root/ndk/27.0.12077973/toolchains/llvm/prebuilt")
+                        File("$root/ndk/$resolvedNdkVersion/toolchains/llvm/prebuilt")
                             .listFiles { f -> f.isDirectory }
                             ?.map { hostDir ->
                                 File(hostDir, "sysroot/usr/lib/aarch64-linux-android/24/libvulkan.so")
@@ -267,7 +281,16 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "4.1.2"
+            val resolvedCmakeVersion = run {
+                val sdk = System.getenv("ANDROID_HOME")
+                    ?: file("../local.properties").takeIf { it.exists() }?.readLines()
+                        ?.firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter("=")
+                    ?: "${System.getProperty("user.home")}/Library/Android/sdk"
+                if (File("$sdk/cmake/4.1.2").isDirectory) "4.1.2"
+                else File("$sdk/cmake").listFiles { f -> f.isDirectory }
+                    ?.sortedByDescending { it.name }?.firstOrNull()?.name ?: "3.22.1"
+            }
+            version = resolvedCmakeVersion
         }
     }
     buildFeatures {
@@ -344,8 +367,11 @@ tasks.register("buildGgmlCpu_v86") {
     outputs.file(destSo)
 
     doLast {
-        val cmake = "$sdkRoot/cmake/4.1.2/bin/cmake"
-        val toolchain = "$sdkRoot/ndk/27.0.12077973/build/cmake/android.toolchain.cmake"
+        val cmakeVer = if (File("$sdkRoot/cmake/4.1.2").isDirectory) "4.1.2"
+            else File("$sdkRoot/cmake").listFiles { f -> f.isDirectory }
+                ?.sortedByDescending { it.name }?.firstOrNull()?.name ?: "3.22.1"
+        val cmake = "$sdkRoot/cmake/$cmakeVer/bin/cmake"
+        val toolchain = "$sdkRoot/ndk/${android.ndkVersion}/build/cmake/android.toolchain.cmake"
         val bd = File(project.layout.buildDirectory.asFile.get(), "v86-cmake/arm64-v8a")
         bd.mkdirs()
 
@@ -570,8 +596,11 @@ val buildImageGen = tasks.register("buildImageGen") {
             return@doLast
         }
 
-        val cmake = "$sdkRoot/cmake/4.1.2/bin/cmake"
-        val toolchain = "$sdkRoot/ndk/27.0.12077973/build/cmake/android.toolchain.cmake"
+        val cmakeVer = if (File("$sdkRoot/cmake/4.1.2").isDirectory) "4.1.2"
+            else File("$sdkRoot/cmake").listFiles { f -> f.isDirectory }
+                ?.sortedByDescending { it.name }?.firstOrNull()?.name ?: "3.22.1"
+        val cmake = "$sdkRoot/cmake/$cmakeVer/bin/cmake"
+        val toolchain = "$sdkRoot/ndk/${android.ndkVersion}/build/cmake/android.toolchain.cmake"
         val bd = File(project.layout.buildDirectory.asFile.get(), "imagegen-cmake/arm64-v8a")
         bd.mkdirs()
 
@@ -641,7 +670,10 @@ val stageOpenMP = tasks.register("stageOpenMP") {
 afterEvaluate {
     listOf("Debug", "Release").forEach { buildType ->
         tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn("buildGgmlCpu_v86")
-        tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn("buildHtpSkels")
-        tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn(buildImageGen, stageOpenMP)
+        tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn(stageOpenMP)
+        if (!System.getenv("HEXAGON_SDK_ROOT").isNullOrBlank()) {
+            tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn("buildHtpSkels")
+            tasks.findByName("merge${buildType}JniLibFolders")?.dependsOn(buildImageGen)
+        }
     }
 }

@@ -14,7 +14,7 @@
 [![Base](https://img.shields.io/badge/built%20on-llama.cpp--omni-orange)](#)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20commercial%20terms-lightgrey)](LICENSE)
 
-中文 | [English](README_EN.md)
+[日本語](README_JA.md) | 中文 | [English](README_EN.md)
 
 </div>
 

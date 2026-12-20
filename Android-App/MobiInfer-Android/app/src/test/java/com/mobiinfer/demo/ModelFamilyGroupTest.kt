@@ -29,6 +29,7 @@ class ModelFamilyGroupTest {
                 "minicpm-v-4.7",
                 "sage-a1.5",
                 "qwen3-30b-a3b",
+                "muse-glimmer-1.5-30b",
                 "qwen3-vl-4b-instruct",
             ),
             groups.map { it.familyId }
@@ -67,8 +68,13 @@ class ModelFamilyGroupTest {
         assertTrue(minicpmV47.isMultiTier)
         assertEquals(listOf("q2k-full", "minicpm-v-4_7"), minicpmV47.tiers.map { it.id })
 
+        val museGlimmer = groups.first { it.familyId == "muse-glimmer-1.5-30b" }
+        assertEquals("Muse Glimmer 1.5 30B", museGlimmer.title)
+        assertTrue(museGlimmer.isMultiTier)
+        assertEquals(listOf("muse-glimmer-1.5-30b-iq2xxs", "muse-glimmer-1.5-30b-int4"), museGlimmer.tiers.map { it.id })
+
         // Single-tier models render without a chip bar or separate backend badge.
-        for (single in groups.drop(4)) {
+        for (single in groups.drop(4).filter { it.familyId != "muse-glimmer-1.5-30b" }) {
             assertFalse("${single.familyId} should be single-tier", single.isMultiTier)
             assertNull("${single.familyId} should not duplicate backend badge", single.backendBadge)
             assertEquals(single.tiers.single().displayName, single.title)

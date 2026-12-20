@@ -317,11 +317,13 @@ object UpdateChecker {
 
     private fun pickNotes(context: Context, o: JSONObject): String {
         val notes = o.optJSONObject("notes") ?: return ""
+        val ja = if (notes.isNull("ja")) null else notes.optString("ja")
         val zh = if (notes.isNull("zh")) null else notes.optString("zh")
         val en = if (notes.isNull("en")) null else notes.optString("en")
         return pickNotesText(
             zhNotes = zh,
             enNotes = en,
+            jaNotes = ja,
             language = LocaleManager.currentLanguage(context),
         )
     }
@@ -330,12 +332,15 @@ object UpdateChecker {
         zhNotes: String?,
         enNotes: String?,
         language: LocaleManager.AppLanguage,
+        jaNotes: String? = null,
     ): String {
+        val ja = jaNotes?.trim().orEmpty()
         val zh = zhNotes?.trim().orEmpty()
         val en = enNotes?.trim().orEmpty()
         return when (language) {
-            LocaleManager.AppLanguage.ZH -> zh.ifEmpty { en }
-            LocaleManager.AppLanguage.EN -> en.ifEmpty { zh }
+            LocaleManager.AppLanguage.JA -> ja.ifEmpty { en }.ifEmpty { zh }
+            LocaleManager.AppLanguage.ZH -> zh.ifEmpty { en }.ifEmpty { ja }
+            LocaleManager.AppLanguage.EN -> en.ifEmpty { zh }.ifEmpty { ja }
         }
     }
 }

@@ -15,8 +15,9 @@ object LocaleManager {
     internal const val KEY_APP_LANGUAGE = "app_language"
 
     enum class AppLanguage(val tag: String, val displayName: String) {
-        ZH("zh", "中文"),
-        EN("en", "English");
+        JA("ja", "日本語"),
+        EN("en", "English"),
+        ZH("zh", "中文");
 
         companion object {
             fun fromTag(tag: String?): AppLanguage? =
@@ -34,7 +35,11 @@ object LocaleManager {
      */
     fun resolveDefaultLanguage(systemLocale: Locale): AppLanguage {
         val lang = systemLocale.language.trim().lowercase(Locale.ROOT)
-        return if (lang == "zh") AppLanguage.ZH else AppLanguage.EN
+        return when (lang) {
+            "ja" -> AppLanguage.JA
+            "zh" -> AppLanguage.ZH
+            else -> AppLanguage.EN
+        }
     }
 
     /**

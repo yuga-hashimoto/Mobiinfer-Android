@@ -27,7 +27,7 @@ object ApkMirrorSelector {
     const val MAX_REDIRECT_HOPS: Int = 5
     const val DEFAULT_APK_SAFETY_MARGIN_BYTES: Long = 32L * 1024L * 1024L // 32 MiB
     const val GLOBAL_MANIFEST_URL: String =
-        "https://github.com/IPADS-SAI/Mobiinfer-Android/releases/latest/download/update.json"
+        "https://github.com/yuga-hashimoto/Mobiinfer-Android/releases/latest/download/update.json"
 
     private val SHA256_HEX_REGEX = Regex("^[0-9a-fA-F]{64}$")
     private val CHINA_TIMEZONE_IDS = setOf(

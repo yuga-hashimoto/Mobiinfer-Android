@@ -290,6 +290,8 @@ class ModelInfoDualRepoTest {
                 "minicpm-v-4_7",
                 "sage-a1.5",
                 "qwen3-30b-a3b",
+                "muse-glimmer-1.5-30b-iq2xxs",
+                "muse-glimmer-1.5-30b-int4",
                 "qwen3-vl-4b-instruct",
             ),
             llmIds
