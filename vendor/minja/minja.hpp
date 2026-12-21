@@ -2799,17 +2799,89 @@ inline std::shared_ptr<Context> Context::builtins() {
   globals.set("in", simple_function("in", { "item", "items" }, [](const std::shared_ptr<Context> &, Value & args) -> Value {
       return in(args.at("item"), args.at("items"));
   }));
-  globals.set("unique", simple_function("unique", { "items" }, [](const std::shared_ptr<Context> &, Value & args) -> Value {
-      auto & items = args.at("items");
+  globals.set("replace", Value::callable([](const std::shared_ptr<Context> &, ArgumentsValue & args) -> Value {
+      args.expectArgs("replace", {3, 4}, {0, 1});
+      std::string str = args.args[0].to_str();
+      std::string before = args.args[1].to_str();
+      std::string after = args.args[2].to_str();
+      int64_t count = -1;
+      if (args.args.size() == 4 && !args.args[3].is_null()) {
+        count = args.args[3].get<int64_t>();
+      } else {
+        auto c = args.get_named("count");
+        if (!c.is_null()) count = c.get<int64_t>();
+      }
+      if (before.empty()) return str;
+      std::string res;
+      size_t start = 0;
+      int64_t replaced = 0;
+      while (true) {
+        if (count >= 0 && replaced >= count) break;
+        size_t pos = str.find(before, start);
+        if (pos == std::string::npos) break;
+        res.append(str, start, pos - start);
+        res.append(after);
+        start = pos + before.size();
+        replaced++;
+      }
+      res.append(str, start, std::string::npos);
+      return res;
+  }));
+  globals.set("unique", Value::callable([](const std::shared_ptr<Context> &, ArgumentsValue & args) -> Value {
+      args.expectArgs("unique", {1, 2}, {0, 2});
+      auto & items = args.args[0];
       if (!items.is_array()) throw std::runtime_error("object is not iterable");
+      bool case_sensitive = false;
+      if (args.args.size() >= 2 && !args.args[1].is_null()) {
+        case_sensitive = args.args[1].to_bool();
+      } else {
+        auto cs = args.get_named("case_sensitive");
+        if (!cs.is_null()) case_sensitive = cs.to_bool();
+      }
       std::unordered_set<Value> seen;
       auto result = Value::array();
       for (size_t i = 0, n = items.size(); i < n; i++) {
-        auto pair = seen.insert(items.at(i));
-        if (pair.second) {
-          result.push_back(items.at(i));
+        Value item = items.at(i);
+        Value key = item;
+        if (!case_sensitive && item.is_string()) {
+          std::string s = item.get<std::string>();
+          std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
+          key = Value(s);
+        }
+        if (seen.insert(key).second) {
+          result.push_back(item);
         }
       }
+      return result;
+  }));
+  globals.set("sort", Value::callable([](const std::shared_ptr<Context> &, ArgumentsValue & args) -> Value {
+      args.expectArgs("sort", {1, 3}, {0, 3});
+      auto & items = args.args[0];
+      if (!items.is_array()) throw std::runtime_error("object is not iterable");
+      bool reverse = false;
+      bool case_sensitive = false;
+      if (args.args.size() >= 2 && !args.args[1].is_null()) reverse = args.args[1].to_bool();
+      if (args.args.size() >= 3 && !args.args[2].is_null()) case_sensitive = args.args[2].to_bool();
+      auto rv = args.get_named("reverse");
+      if (!rv.is_null()) reverse = rv.to_bool();
+      auto cs = args.get_named("case_sensitive");
+      if (!cs.is_null()) case_sensitive = cs.to_bool();
+      std::vector<Value> vec;
+      vec.reserve(items.size());
+      for (size_t i = 0, n = items.size(); i < n; i++) vec.push_back(items.at(i));
+      std::stable_sort(vec.begin(), vec.end(), [&](const Value & a, const Value & b) {
+        if (a.is_string() && b.is_string()) {
+          std::string sa = a.get<std::string>(), sb = b.get<std::string>();
+          if (!case_sensitive) {
+            std::transform(sa.begin(), sa.end(), sa.begin(), [](unsigned char c) { return std::tolower(c); });
+            std::transform(sb.begin(), sb.end(), sb.begin(), [](unsigned char c) { return std::tolower(c); });
+          }
+          return reverse ? (sa > sb) : (sa < sb);
+        }
+        return reverse ? (b < a) : (a < b);
+      });
+      auto result = Value::array();
+      for (auto & v : vec) result.push_back(v);
       return result;
   }));
   auto make_filter = [](const Value & filter, Value & extra_args) -> Value {

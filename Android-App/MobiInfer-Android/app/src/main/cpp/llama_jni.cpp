@@ -1937,9 +1937,22 @@ static common_chat_params safe_chat_templates_apply(
             inputs.use_jinja = false;
             inputs.tools.clear();
             inputs.reasoning_format = COMMON_REASONING_FORMAT_NONE;
-            return common_chat_templates_apply(tmpls, inputs);
+            try {
+                return common_chat_templates_apply(tmpls, inputs);
+            } catch (const std::exception & e2) {
+                LOGe("common_chat_templates_apply(legacy) also failed (%s); using raw fallback", e2.what());
+            }
+        } else {
+            LOGe("common_chat_templates_apply(legacy) failed (%s); using raw fallback", e.what());
         }
-        throw;
+        common_chat_params fallback;
+        for (const auto & m : inputs.messages) {
+            fallback.prompt += m.role + ": " + m.content + "\n";
+        }
+        if (inputs.add_generation_prompt) {
+            fallback.prompt += "assistant: ";
+        }
+        return fallback;
     }
 }
 
@@ -1954,9 +1967,15 @@ static std::string safe_chat_format_single(
     } catch (const std::exception & e) {
         if (use_jinja) {
             LOGw("common_chat_format_single(jinja) failed (%s); falling back to legacy template", e.what());
-            return common_chat_format_single(tmpls, past_msg, new_msg, add_ass, false);
+            try {
+                return common_chat_format_single(tmpls, past_msg, new_msg, add_ass, false);
+            } catch (const std::exception & e2) {
+                LOGe("common_chat_format_single(legacy) also failed (%s); using raw fallback", e2.what());
+            }
+        } else {
+            LOGe("common_chat_format_single(legacy) failed (%s); using raw fallback", e.what());
         }
-        throw;
+        return new_msg.content + (add_ass ? "\n" : "");
     }
 }
 
